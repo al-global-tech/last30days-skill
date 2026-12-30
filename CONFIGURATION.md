@@ -648,6 +648,10 @@ To use **Atlas Cloud**, set `LAST30DAYS_REASONING_PROVIDER=atlascloud` and `ATLA
 
 Planning sends the topic to Atlas Cloud. Reranking and fun scoring can send the topic, shortlisted titles, snippets, and comments, including on runs with a host-supplied plan. The default endpoint is `https://api.atlascloud.ai/v1/chat/completions`. `ATLASCLOUD_BASE_URL` directs the API key and request body to the configured gateway. When watchlist records a request attempt, it treats the dollar cost as unknown. Check the model's current rates and the terms for your account and route. [Atlas Cloud model rates](https://www.atlascloud.ai/providers/deepseek-ai) · [Data retention policy](https://www.atlascloud.ai/data-retention)
 
+To use **MartLLM**, set `LAST30DAYS_REASONING_PROVIDER=martllm` and `MARTLLM_API_KEY` in the environment or `~/.config/last30days/.env`. A key on its own leaves automatic selection in effect. You can save the key with `setup --store-key MARTLLM_API_KEY` passed to the engine with the key on stdin, then set the provider separately. The default model is `deepseek/deepseek-v4-flash`. Set `LAST30DAYS_PLANNER_MODEL` or `LAST30DAYS_RERANK_MODEL` to use another model id from `https://api.martllm.com/v1/models`. [MartLLM API keys](https://martllm.com/signup?ref=agent:last30days&next=/dashboard/keys)
+
+Planning sends the topic to MartLLM. Reranking and fun scoring can send the topic, shortlisted titles, snippets, and comments, including on runs with a host-supplied plan. The default endpoint is `https://api.martllm.com/v1/chat/completions`. `MARTLLM_BASE_URL` directs the API key and request body to the configured gateway. Each MartLLM reply reports what it was billed in `usage.cost_usd`, and watchlist records that amount for the request. The balance is prepaid, and each key can carry its own spending limit. [MartLLM model prices](https://martllm.com/models/deepseek/deepseek-v4-flash?ref=agent:last30days) · [Privacy policy](https://martllm.com/privacy?ref=agent:last30days)
+
 Entity and competitor auto-resolution requires a configured Brave, Exa, Serper, or Parallel search backend. OpenRouter and Perplexity credentials alone do not enable auto-resolution. Their Perplexity-source search routes retain their explicit opt-in behavior.
 
 When you invoke `/last30days` from Claude Code, Codex, or Gemini, the host model **is** the reasoning provider for plan and synthesis. A headless engine run (cron, CI, or watchlist) can use a provider key to plan. If the engine selects a provider, even with a key kept for another purpose such as X search or Perplexity, the engine sends the topic and shortlisted titles, snippets, and comments for reranking and fun scoring. This also applies when you pass `--plan`. To keep that step local, set `LAST30DAYS_REASONING_PROVIDER=local` or `off`. Local corpus evidence is always scored locally.
@@ -717,6 +721,7 @@ Point a provider at a gateway (LiteLLM, an enterprise proxy, a self-hosted OpenA
 | `XAI_BASE_URL` | `https://api.x.ai/v1/responses` |
 | `OPENROUTER_BASE_URL` | `https://openrouter.ai/api/v1/chat/completions` |
 | `ATLASCLOUD_BASE_URL` | `https://api.atlascloud.ai/v1/chat/completions` |
+| `MARTLLM_BASE_URL` | `https://api.martllm.com/v1/chat/completions` |
 | `SCRAPECREATORS_BASE_URL` | `https://api.scrapecreators.com` |
 
 These settings redirect the request that carries the provider credential, including Bearer authorization or ScrapeCreators' `X-api-key` header.

@@ -300,6 +300,8 @@ def finish(
         if not isinstance(cost, dict) or cost.get("currency") != "USD":
             return
         cost = cost.get("total_cost")
+    elif provider == "martllm":
+        cost = usage.get("cost_usd")  # MartLLM puts each reply's bill in usage.cost_usd.
     elif provider != "openrouter":
         return
     if isinstance(cost, bool) or not isinstance(cost, (int, float)) or not math.isfinite(cost) or cost < 0:

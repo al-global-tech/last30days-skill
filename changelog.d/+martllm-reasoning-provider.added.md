@@ -1,0 +1,1 @@
+MartLLM is available for planning and reranking when both `LAST30DAYS_REASONING_PROVIDER=martllm` and `MARTLLM_API_KEY` are set. The default model is `deepseek/deepseek-v4-flash`, and watchlist records each request's cost from the reply's `usage.cost_usd`.

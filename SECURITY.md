@@ -69,6 +69,8 @@ This includes keys you configured for another purpose, such as `XAI_API_KEY` for
 
 Atlas Cloud requires `LAST30DAYS_REASONING_PROVIDER=atlascloud` and `ATLASCLOUD_API_KEY`. Its planner receives the topic. Reranking and fun scoring can also send shortlisted titles, snippets, and comments. The request body and bearer key go to `api.atlascloud.ai` or the gateway you specify with `ATLASCLOUD_BASE_URL`. Atlas Cloud bills by model usage. Its standard service policy allows content retention for up to seven days unless service documentation or your agreement specifies otherwise. Enterprise zero retention requires a separate agreement, and downstream model providers may use different terms. [Atlas Cloud data retention policy](https://www.atlascloud.ai/data-retention)
 
+MartLLM requires `LAST30DAYS_REASONING_PROVIDER=martllm` and `MARTLLM_API_KEY`. Its planner receives the topic. Reranking and fun scoring can also send shortlisted titles, snippets, and comments. The request body and bearer key go to `api.martllm.com` or the gateway you specify with `MARTLLM_BASE_URL`. MartLLM bills each request from a prepaid balance and reports the amount in the reply's `usage.cost_usd`. MartLLM does not use requests to train models, and the model provider that serves a request receives what was sent under its own terms. [MartLLM privacy policy](https://martllm.com/privacy)
+
 ### Credentials
 
 - The engine reads keys in this order: the process environment, a trusted project file (`.claude/last30days.env`), the global file (`~/.config/last30days/.env`), the macOS Keychain (`last30days-<KEY>`), and `pass` (`last30days/<KEY>`).

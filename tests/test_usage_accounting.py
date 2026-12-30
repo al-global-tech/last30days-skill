@@ -85,6 +85,36 @@ def test_atlascloud_attempt_cost_is_unknown(journal, monkeypatch, override, time
         assert conn.execute("SELECT provider FROM attempts").fetchall() == [("atlascloud",)] * len(attempts)
 
 
+def test_martllm_records_reply_cost_usd(journal, monkeypatch):
+    monkeypatch.setenv("MARTLLM_BASE_URL", "")
+    payload = {
+        "choices": [{"message": {"content": "ok"}}],
+        "usage": {"prompt_tokens": 11, "completion_tokens": 7, "cost_usd": 0.000012},
+    }
+
+    class Response(io.BytesIO):
+        status = 200
+
+    attempts = []
+
+    def open_martllm(req, timeout):
+        attempts.append(req.full_url)
+        return Response(json.dumps(payload).encode())
+
+    monkeypatch.setattr(http, "_open_request", open_martllm)
+    client = providers.MartLLMClient("dummy-martllm-key")
+    assert client.generate_text(providers.MARTLLM_DEFAULT, "example prompt") == "ok"
+    assert attempts == [providers.MARTLLM_URL]
+
+    journal_totals = usage.read_journal(journal)
+    assert journal_totals["cost_unknown"] == 0
+    assert journal_totals["token_cost"] == pytest.approx(0.000012)
+    assert journal_totals["prompt_tokens"] == 11
+    assert journal_totals["completion_tokens"] == 7
+    with sqlite3.connect(journal) as conn:
+        assert conn.execute("SELECT provider FROM attempts").fetchall() == [("martllm",)]
+
+
 def test_perplexity_agent_records_usd_and_tokens(journal, monkeypatch):
     request(monkeypatch, "https://api.perplexity.ai/v1/agent", {
         "status": "completed",

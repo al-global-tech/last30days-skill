@@ -751,3 +751,13 @@ def test_preflight_reports_atlascloud_credential_from_config():
     assert present["credentials"]["atlascloud"]["present"] is True
     assert present["credentials"]["atlascloud"]["label"] == "Atlas Cloud API key"
     assert "dummy-atlas-key-000" not in str(present)
+
+
+def test_preflight_reports_martllm_credential_from_config():
+    absent = permission_preflight.build({}, _diag())
+    present = permission_preflight.build({"MARTLLM_API_KEY": "dummy-martllm-key-000"}, _diag())
+
+    assert absent["credentials"]["martllm"]["present"] is False
+    assert present["credentials"]["martllm"]["present"] is True
+    assert present["credentials"]["martllm"]["label"] == "MartLLM API key"
+    assert "dummy-martllm-key-000" not in str(present)
